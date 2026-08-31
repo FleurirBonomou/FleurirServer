@@ -299,6 +299,60 @@ describe("create question", () => {
             expect(question?.answer).toBe("");
         })
 
+        it("should generate a publicId when none is provided", async () => {
+            const [course] = await db
+                .select({id: courseTable.id})
+                .from(courseTable)
+                .where(eq(courseTable.name, __filename))
+                .limit(1);
+            const res = await request(app)
+                .post("/question/create")
+                .send({
+                    data: {
+                        question: "question without publicId",
+                        history: "history",
+                        source: "source",
+                        answer: "answer",
+                        courseId: course?.id
+                    }
+                });
+            expect(res.status).toBe(200);
+            const [question] = await db
+                .select({ publicId: questionTable.publicId })
+                .from(questionTable)
+                .where(eq(questionTable.question, "question without publicId"))
+                .limit(1);
+            expect(question?.publicId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+        })
+
+        it("should store the provided publicId", async () => {
+            const [course] = await db
+                .select({id: courseTable.id})
+                .from(courseTable)
+                .where(eq(courseTable.name, __filename))
+                .limit(1);
+            const providedPublicId = crypto.randomUUID();
+            const res = await request(app)
+                .post("/question/create")
+                .send({
+                    data: {
+                        question: "question with provided publicId",
+                        history: "history",
+                        source: "source",
+                        answer: "answer",
+                        courseId: course?.id,
+                        publicId: providedPublicId
+                    }
+                });
+            expect(res.status).toBe(200);
+            const [question] = await db
+                .select({ publicId: questionTable.publicId })
+                .from(questionTable)
+                .where(eq(questionTable.question, "question with provided publicId"))
+                .limit(1);
+            expect(question?.publicId).toBe(providedPublicId);
+        })
+
         it("should fail with an invalid type", async () => {
             const [course] = await db
                 .select({id: courseTable.id})

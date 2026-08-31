@@ -58,7 +58,7 @@ export const DEFAULT_REVIEW_CONFIG: ReviewConfig = {
     weightGrade3: 1,
     wrongResetGrade: 0,
     maxGrade: 3,
-    dailyQuestionGoal: 10,
+    dailyQuestionGoal: 100,
 }
 
 export interface ChooseQuestionOptions {

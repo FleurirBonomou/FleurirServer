@@ -38,6 +38,7 @@ export default async function createQuestion(
         const [question] = await db
             .insert(questionTable)
             .values({
+                publicId: data.publicId,
                 question: data.question,
                 history: data.history ?? "",
                 source: data.source,
@@ -49,7 +50,10 @@ export default async function createQuestion(
         if (!question) {
             return res.status(500).json({ ok: false, message: "Question not created" });
         }
-        return res.status(200).json({ok: true, message: "Question created successfully", data: { id: question.id }})
+        return res.status(200).json({
+            ok: true, message: "Question created successfully", 
+            data: { id: question.id, publicId: question.publicId }
+        });
     } catch (error: any) {
         if (error.cause?.code === '23505') {
             return res.status(409).json({ ok: false, message: "Question already taken" });

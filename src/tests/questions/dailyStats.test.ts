@@ -4,8 +4,9 @@ import { db } from "../../db/connection";
 import { app } from "../..";
 import { courseTable } from "../../db/schema/course";
 import { questionTable } from "../../db/schema/question";
+import { answerEventTable } from "../../db/schema/answerEvent";
 import { dailyAnswerTable, localDay } from "../../db/schema/date";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 
 const testName = __filename;
 
@@ -28,6 +29,14 @@ async function cleanup() {
         .where(eq(courseTable.name, testName));
 
     if (course) {
+        const questionIds = await db
+            .select({ id: questionTable.id })
+            .from(questionTable)
+            .where(eq(questionTable.courseId, course.id));
+        const ids = questionIds.map((q) => q.id);
+        if (ids.length > 0) {
+            await db.delete(answerEventTable).where(inArray(answerEventTable.questionId, ids));
+        }
         await db.delete(questionTable).where(eq(questionTable.courseId, course.id));
         await db.delete(courseTable).where(eq(courseTable.id, course.id));
     }

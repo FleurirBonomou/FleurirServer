@@ -4,7 +4,7 @@ export default defineConfig({
     test: {
         env: {
             TEST: "true",
-            TEST_DATABASE_URL: "postgres://postgres:pgpassword@localhost:5432/FleurirTest"
+            TEST_DATABASE_URL: "postgres://postgres:mypassword@localhost:5432/FleurirTest"
         },
         include: ["src/**/*.test.ts"]
     }

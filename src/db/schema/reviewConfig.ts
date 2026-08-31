@@ -16,5 +16,5 @@ export const reviewConfigTable = pgTable("review_config", {
     weightGrade3: integer("weight_grade_3").notNull().default(1),
     wrongResetGrade: smallint("wrong_reset_grade").notNull().default(0),
     maxGrade: smallint("max_grade").notNull().default(3),
-    dailyQuestionGoal: integer("daily_question_goal").notNull().default(10),
+    dailyQuestionGoal: integer("daily_question_goal").notNull().default(100),
 });
