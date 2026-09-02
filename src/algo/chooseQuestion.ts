@@ -127,5 +127,5 @@ export function nextGrade(
     config: ReviewConfig = DEFAULT_REVIEW_CONFIG,
 ): QuestionGrade {
     if (correct) return Math.min(config.maxGrade, grade + 1) as QuestionGrade
-    return config.wrongResetGrade
+    return Math.max(0, grade - 1) as QuestionGrade
 }
