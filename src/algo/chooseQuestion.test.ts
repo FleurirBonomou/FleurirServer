@@ -100,12 +100,13 @@ describe("nextGrade", () => {
         expect(nextGrade(3, true)).toBe(3);
     });
 
-    it("resets to 0 on a wrong answer", () => {
-        expect(nextGrade(3, false)).toBe(0);
+    it("decrements by 1 on a wrong answer, floored at 0", () => {
+        expect(nextGrade(3, false)).toBe(2);
         expect(nextGrade(1, false)).toBe(0);
+        expect(nextGrade(0, false)).toBe(0);
     });
 
-    it("honors maxGrade and wrongResetGrade from the config", () => {
+    it("honors maxGrade from the config", () => {
         const config: ReviewConfig = { ...DEFAULT_REVIEW_CONFIG, wrongResetGrade: 1, maxGrade: 3 };
         expect(nextGrade(2, true, config)).toBe(3);
         expect(nextGrade(2, false, config)).toBe(1);

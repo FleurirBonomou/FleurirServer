@@ -120,7 +120,7 @@ export function chooseNextQuestion(
     return candidates[candidates.length - 1]?.id ?? null
 }
 
-/** Nouvelle grade après une réponse : correct → +1 (plafonné à maxGrade), faux → wrongResetGrade. */
+/** Nouvelle grade après une réponse : correct → +1 (plafonné à maxGrade), faux → grade - 1 (plancher 0). */
 export function nextGrade(
     grade: QuestionGrade,
     correct: boolean,

@@ -152,7 +152,7 @@ describe("multi-device fusion via answerQuestion", () => {
             });
         expect(m.status).toBe(200);
         expect(m.body.data.askCount).toBe(2);
-        // 2 événements : correct then wrong → grade 0
+        // 2 événements : correct (1) puis wrong (décrémente d'1) → grade 0
         expect(m.body.data.grade).toBe(0);
     });
 });
@@ -177,7 +177,7 @@ describe("POST /sync/events", () => {
         expect(res.status).toBe(200);
         expect(res.body.data.inserted).toBe(3);
         expect(res.body.data.ignored).toBe(0);
-        expect(res.body.data.questions[questionId]).toEqual({ grade: 0, askCount: 3 });
+        expect(res.body.data.questions[questionId]).toEqual({ grade: 1, askCount: 3 });
     });
 
     it("ignores duplicate events (idempotency)", async () => {

@@ -106,7 +106,7 @@ describe("question selection flow", () => {
         expect(next2.body.data.question.id).not.toBe(firstId);
     });
 
-    it("resets the grade to 0 on a wrong answer", async () => {
+    it("keeps a fresh question at grade 0 on a wrong answer (floor)", async () => {
         const created = await request(app)
             .post("/course/create")
             .send({ data: { name: testName } });

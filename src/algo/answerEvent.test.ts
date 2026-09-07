@@ -35,7 +35,7 @@ describe("aggregateFromEvents", () => {
         expect(agg.lastAskedAt).toEqual(new Date("2026-01-01T10:00:00Z"));
     });
 
-    it("resets grade to 0 on wrong answer then climbs back", () => {
+    it("decrements grade on wrong answer then climbs back", () => {
         const events = [
             event({ id: "a", correct: true, answeredAt: new Date("2026-01-01T10:00:00Z") }),
             event({ id: "b", correct: true, answeredAt: new Date("2026-01-01T10:01:00Z") }),
@@ -43,8 +43,8 @@ describe("aggregateFromEvents", () => {
             event({ id: "d", correct: true, answeredAt: new Date("2026-01-01T10:03:00Z") }),
         ];
         const agg = aggregateFromEvents(events, customConfig);
-        // grade: 0→1→2→0→1
-        expect(agg.grade).toBe(1);
+        // grade: 0→1→2→1→2
+        expect(agg.grade).toBe(2);
         expect(agg.askCount).toBe(4);
         expect(agg.lastCorrect).toBe(true);
         expect(agg.lastAskedAt).toEqual(new Date("2026-01-01T10:03:00Z"));
@@ -85,7 +85,7 @@ describe("aggregateFromEvents", () => {
         expect(agg.askCount).toBe(2);
     });
 
-    it("uses config wrongResetGrade for wrong answers", () => {
+    it("wrong answers decrement by 1, ignoring wrongResetGrade", () => {
         const cfg: ReviewConfig = { ...customConfig, wrongResetGrade: 1 };
         const events = [
             event({ id: "a", correct: true, answeredAt: new Date("2026-01-01T10:00:00Z") }),
@@ -93,7 +93,7 @@ describe("aggregateFromEvents", () => {
             event({ id: "c", correct: false, answeredAt: new Date("2026-01-01T10:02:00Z") }),
         ];
         const agg = aggregateFromEvents(events, cfg);
-        // 0→1→2→wrongResetGrade=1
+        // 0→1→2→wrong décrémente d'1 (wrongResetGrade ignoré ici)
         expect(agg.grade).toBe(1);
     });
 
