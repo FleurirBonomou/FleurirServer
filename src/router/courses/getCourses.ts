@@ -20,7 +20,8 @@ export default async function getCourses(
             id: courseTable.id,
             name: courseTable.name,
             questionCount: count(questionTable.id),
-            lastQuestionDate: max(questionTable.createdAt)
+            lastQuestionDate: max(questionTable.createdAt),
+            inList: courseTable.onList
         }) 
         .from(courseTable)
         .leftJoin(questionTable, eq(questionTable.courseId, courseTable.id))

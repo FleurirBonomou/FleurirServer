@@ -190,6 +190,6 @@ describe("get courses", () => {
         expect(course).toBeDefined();
 
         const keys = Object.keys(course).sort();
-        expect(keys).toEqual(['id', 'lastQuestionDate', 'name', 'questionCount'])
+        expect(keys).toEqual(['id', 'inList', 'lastQuestionDate', 'name', 'questionCount'])
     })
 })
