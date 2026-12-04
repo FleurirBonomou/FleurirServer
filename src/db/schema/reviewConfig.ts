@@ -1,4 +1,4 @@
-import { integer, pgTable, smallint } from "drizzle-orm/pg-core";
+import { boolean, integer, pgTable, smallint } from "drizzle-orm/pg-core";
 
 /**
  * Réglages du tirage de questions (une seule ligne). Les valeurs par défaut
@@ -17,4 +17,5 @@ export const reviewConfigTable = pgTable("review_config", {
     wrongResetGrade: smallint("wrong_reset_grade").notNull().default(0),
     maxGrade: smallint("max_grade").notNull().default(3),
     dailyQuestionGoal: integer("daily_question_goal").notNull().default(100),
+    useList: boolean("use_list").notNull().default(false),
 });

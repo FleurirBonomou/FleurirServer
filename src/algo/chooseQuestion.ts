@@ -45,6 +45,8 @@ export interface ReviewConfig {
     maxGrade: QuestionGrade
     /** Objectif de questions à réviser par jour (affiché dans le header de session). */
     dailyQuestionGoal: number
+    /** Si true, on ne tire que les questions de la liste (courseId) ; sinon toutes les questions. */
+    useList: boolean
 }
 
 /** Réglages par défaut : le comportement historique de l'algo. */
@@ -59,6 +61,7 @@ export const DEFAULT_REVIEW_CONFIG: ReviewConfig = {
     wrongResetGrade: 0,
     maxGrade: 3,
     dailyQuestionGoal: 100,
+    useList: false,
 }
 
 export interface ChooseQuestionOptions {

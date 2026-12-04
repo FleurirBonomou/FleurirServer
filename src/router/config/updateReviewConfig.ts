@@ -45,6 +45,7 @@ export default async function updateReviewConfig(
         patch("wrongResetGrade", data.wrongResetGrade, (v) => integer(v, 0, 3));
         patch("maxGrade", data.maxGrade, (v) => integer(v, 0, 3));
         patch("dailyQuestionGoal", data.dailyQuestionGoal, (v) => integer(v, 1));
+        patch("useList", data.useList, (v) => typeof v === "boolean");
 
         if (next.wrongResetGrade > next.maxGrade) {
             return res

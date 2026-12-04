@@ -59,6 +59,7 @@ function toDbValues(config: ReviewConfig) {
         wrongResetGrade: config.wrongResetGrade,
         maxGrade: config.maxGrade,
         dailyQuestionGoal: config.dailyQuestionGoal,
+        useList: config.useList,
     }
 }
 
@@ -74,5 +75,6 @@ function toConfig(row: typeof reviewConfigTable.$inferSelect): ReviewConfig {
         wrongResetGrade: row.wrongResetGrade as QuestionGrade,
         maxGrade: row.maxGrade as QuestionGrade,
         dailyQuestionGoal: row.dailyQuestionGoal,
+        useList: row.useList,
     }
 }
