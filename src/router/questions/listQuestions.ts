@@ -1,7 +1,8 @@
 import type { Request, Response } from "express";
-import { and, asc, count, desc, eq, ilike, isNull, or, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, inArray, isNull, or, type SQL } from "drizzle-orm";
 import { db } from "../../db/connection";
 import { questionTable } from "../../db/schema/question";
+import { courseTable } from "../../db/schema/course";
 
 /** START ROUTER HEADER
  * @name: list questions
@@ -70,16 +71,50 @@ export default async function listQuestions(
             courseId = parsedCourseId;
         }
 
+        const rawGrade = queryString(req.query.grade);
+        let grade: number | undefined;
+        if (rawGrade !== undefined && rawGrade !== "") {
+            const parsedGrade = Number(rawGrade);
+            if (!Number.isInteger(parsedGrade) || parsedGrade < 0 || parsedGrade > 3) {
+                return res.status(400).json({ ok: false, message: "Invalid grade" });
+            }
+            grade = parsedGrade;
+        }
+
         const search = (queryString(req.query.search) ?? "").trim();
-        const terms = search
-            .split(/\s+/)
-            .filter((term) => term.length > 0)
-            .slice(0, 20);
+        const questionSearch = (queryString(req.query.question) ?? "").trim();
+        const sourceSearch = (queryString(req.query.source) ?? "").trim();
+        const answerSearch = (queryString(req.query.answer) ?? "").trim();
+
+        const toTerms = (value: string): string[] =>
+            value
+                .split(/\s+/)
+                .filter((term) => term.length > 0)
+                .slice(0, 20);
+
+        const terms = toTerms(search);
+        const questionTerms = toTerms(questionSearch);
+        const sourceTerms = toTerms(sourceSearch);
+        const answerTerms = toTerms(answerSearch);
 
         const conditions: SQL[] = [isNull(questionTable.deletedAt)];
 
         if (courseId !== undefined) {
             conditions.push(eq(questionTable.courseId, courseId));
+        }
+
+        if (grade !== undefined) {
+            conditions.push(eq(questionTable.grade, grade));
+        }
+
+        const courseOnList = queryString(req.query.courseOnList) === "true";
+        if (courseOnList) {
+            conditions.push(
+                inArray(
+                    questionTable.courseId,
+                    db.select({ id: courseTable.id }).from(courseTable).where(eq(courseTable.onList, true))
+                )
+            );
         }
 
         // Chaque mot doit apparaître dans la question, la source ou la réponse.
@@ -91,6 +126,18 @@ export default async function listQuestions(
                 ilike(questionTable.answer, pattern),
             );
             if (termCondition) conditions.push(termCondition);
+        }
+
+        for (const term of questionTerms) {
+            conditions.push(ilike(questionTable.question, `%${escapeLike(term)}%`));
+        }
+
+        for (const term of sourceTerms) {
+            conditions.push(ilike(questionTable.source, `%${escapeLike(term)}%`));
+        }
+
+        for (const term of answerTerms) {
+            conditions.push(ilike(questionTable.answer, `%${escapeLike(term)}%`));
         }
 
         const where = and(...conditions);
